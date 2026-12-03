@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 
 import bleach
 import httpx
+from itsdangerous import TimestampSigner
 import mistune
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -48,8 +49,15 @@ SITE_NAME = 'NorthByte Space Agency'
 logger = logging.getLogger('nsa')
 logger.setLevel(logging.INFO)
 
+class SHA256SessionMiddleware(SessionMiddleware):
+    """Use SHA-256 for the existing signed-cookie session protocol."""
+    def __init__(self, app, secret_key, **kwargs):
+        super().__init__(app, secret_key=secret_key, **kwargs)
+        self.signer = TimestampSigner(str(secret_key), digest_method=hashlib.sha256)
+
+
 app = FastAPI(title=SITE_NAME, docs_url=None, redoc_url=None)
-app.add_middleware(SessionMiddleware, secret_key=SECRET, https_only=HTTPS_ONLY,
+app.add_middleware(SHA256SessionMiddleware, secret_key=SECRET, https_only=HTTPS_ONLY,
                    same_site='lax', session_cookie='nsa_session', max_age=12 * 3600)
 app.mount('/static', StaticFiles(directory=BASE / 'static'), name='static')
 templates = Jinja2Templates(directory=str(BASE / 'templates'))
