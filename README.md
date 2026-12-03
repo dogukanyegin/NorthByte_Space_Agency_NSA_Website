@@ -118,3 +118,7 @@ docker-compose.yml  Local-only published container + persistent database volume
 sources.json        Scientific data reference endpoints
 tests/              Local smoke tests
 ```
+
+## Session signature migration
+
+Signed cookies now use HMAC-SHA256. Existing SHA-1-signed sessions and CSRF tokens are invalidated; reload forms and sign in again. Keep `NSA_SESSION_SECRET` high entropy and outside the repository. This is legacy symmetric cryptography cleanup, not ML-DSA or ML-KEM.
